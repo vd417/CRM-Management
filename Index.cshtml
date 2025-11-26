@@ -1,0 +1,484 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Management </title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --sidebar: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef1f4;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+            .sidebar h3 {
+                text-align: center;
+                margin-bottom: 30px;
+                font-size: 1.5em;
+            }
+
+            .sidebar ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .sidebar li {
+                padding: 12px 20px;
+                cursor: pointer;
+                border-left: 3px solid transparent;
+                transition: background 0.3s;
+            }
+
+                .sidebar li:hover {
+                    background: #34495e;
+                    border-left-color: var(--primary);
+                }
+
+                .sidebar li.active {
+                    background: var(--primary);
+                    border-left-color: var(--primary);
+                }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+            .top-bar h1 {
+                margin: 0;
+                font-size: 1.8em;
+            }
+
+            .top-bar .icons {
+                display: flex;
+                gap: 15px;
+                align-items: center;
+            }
+
+            .top-bar .icon {
+                cursor: pointer;
+                padding: 5px;
+                border-radius: 3px;
+                transition: background 0.3s;
+            }
+
+                .top-bar .icon:hover {
+                    background: rgba(255,255,255,0.1);
+                }
+
+        .theme-select {
+            background: white;
+            color: black;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 3px;
+            padding: 5px 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .content-area {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        /* Form Styles for Search */
+        .search-form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+            .form-row input, .form-row select {
+                flex: 1;
+                min-width: 150px;
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+
+        .search-btn {
+            padding: 8px 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+            .search-btn:hover {
+                background: #2980b9;
+            }
+        /* Table Styles for Read Mode */
+        .filter-bar, .entries-info, .table-container {
+            display: none; /* Hidden initially */
+        }
+
+            .filter-bar.read-mode, .entries-info.read-mode, .table-container.read-mode {
+                display: block;
+            }
+
+        .filter-bar {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+            .filter-bar select, .filter-bar input {
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                font-size: 14px;
+            }
+
+            .filter-bar button {
+                padding: 8px 15px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: background 0.3s;
+            }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background: #2980b9;
+            }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+            .btn-success:hover {
+                background: #229954;
+            }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+            .btn-warning:hover {
+                background: #e67e22;
+            }
+
+        .entries-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+
+        .table-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 5px;
+        }
+
+            .action-icons span {
+                cursor: pointer;
+                padding: 5px;
+                border-radius: 3px;
+                transition: background 0.3s;
+                font-size: 16px;
+            }
+
+                .action-icons span:hover {
+                    background: #ddd;
+                }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-assigned {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-new {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <h3>Lead Management</h3>
+            <ul>
+                <li class="active">🏠 Dashboard</li>
+                <li>👤 User</li>
+                <li>📋 Leads</li>
+                <li>📝 Proposal</li>
+                <li>⭐ Opportunity</li>
+                <li>📊 Activity</li>
+                <li>📞 View Complaint</li>
+                <li>🔧 AMC</li>
+                <li>📋 Tasks</li>
+                <li>⚠️ View Issue</li>
+                <li>📱 Contacts</li>
+            </ul>
+        </nav>
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <h1>Leads</h1>
+                <div class="icons">
+                    <span class="icon">☰</span>
+                    <span class="icon">👤</span>
+                    <span class="icon">⚙️</span>
+                    <span class="icon">🔍</span>
+                    <span class="icon">📧</span>
+                    <span class="icon">⭐</span>
+                    <span class="icon">📱</span>
+                    <span class="icon">💡</span>
+                    <span class="icon">⏹️</span>
+                    <span class="icon">⚡</span>
+                    <select id="themeSelect" class="theme-select">
+                        <option value="blue">🔵</option>
+                        <option value="navy">🟦</option>
+                        <option value="sky">🔵</option>
+                        <option value="red">🔴</option>
+                    </select>
+                </div>
+            </header>
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Initial Search Form -->
+                <div class="search-form" id="searchForm">
+                    <h3>Search Lead Details</h3>
+                    <div class="form-row">
+                        <input type="text" id="leadId" placeholder="Lead ID">
+                        <input type="text" id="name" placeholder="Name">
+                        <input type="date" id="date">
+                        <select id="status">
+                            <option value="">Select Status</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="New">New</option>
+                            <option value="Blue">🔵</option>
+                            <option value="Green">🟢</option>
+                            <option value="Purple">🟣</option>
+                            <option value="Orange">🟠</option>
+                            <option value="Black">⚫</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="mobile" placeholder="Mobile Number">
+                        <input type="text" id="assign" placeholder="Assign To">
+                        <input type="text" id="account" placeholder="Account">
+                        <input type="text" id="product" placeholder="Product">
+                        <input type="date" id="fUpdate" placeholder="F.Update">
+                    </div>
+                    <button class="search-btn" onclick="performSearch()">Search & Show Details</button>
+                </div>
+                <!-- Filter Bar (Hidden initially, shown in read mode) -->
+                <div class="filter-bar" id="filterBar">
+                    <select><option>View Lead Filter</option></select>
+                    <input type="date" value="2025-08-01">
+                    <input type="date" value="2025-08-31">
+                    <button class="btn-primary">Apply</button>
+                    <button class="btn-success">Export</button>
+                    <button class="btn-warning">Advanced Filter</button>
+                </div>
+                <!-- Entries Info (Hidden initially) -->
+                <div class="entries-info" id="entriesInfo">
+                    <span>Show <select><option>1</option></select> entries</span>
+                    <input type="text" class="search-box" placeholder="Search" id="globalSearch">
+                </div>
+                <!-- Results Table (Hidden initially) -->
+                <div class="table-container" id="tableContainer">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Lead ID</th>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Mobile Number</th>
+                                <th>Assign To</th>
+                                <th>Account</th>
+                                <th>Product</th>
+                                <th>F.Update</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultBody">
+                            <!-- Rows will be populated on search -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function performSearch() {
+            // Get form inputs
+            const leadId = document.getElementById('leadId').value || 'N/A';
+            const name = document.getElementById('name').value || 'N/A';
+            const date = document.getElementById('date').value;
+            const formattedDate = date ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).replace(' ', ' ') : 'N/A';
+            const status = document.getElementById('status').value || 'N/A';
+            const mobile = document.getElementById('mobile').value || 'N/A';
+            const assign = document.getElementById('assign').value || 'N/A';
+            const account = document.getElementById('account').value || 'N/A';
+            const product = document.getElementById('product').value || 'N/A';
+            const fUpdate = document.getElementById('fUpdate').value ? new Date(document.getElementById('fUpdate').value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).replace(' ', ' ') : '';
+            // Status display mapping
+            const statusDisplay = {
+                'Assigned': 'Assigned',
+                'New': 'New',
+                'Blue': '🔵',
+                'Green': '🟢',
+                'Purple': '🟣',
+                'Orange': '🟠',
+                'Black': '⚫'
+            };
+            const displayStatus = statusDisplay[status] || status;
+            // Status class (only for Assigned/New, neutral for colors)
+            const statusClass = status.toLowerCase() === 'assigned' ? 'status-assigned' : status.toLowerCase() === 'new' ? 'status-new' : '';
+            // Hide search form
+            document.getElementById('searchForm').style.display = 'none';
+            // Show read mode elements
+            document.getElementById('filterBar').classList.add('read-mode');
+            document.getElementById('entriesInfo').classList.add('read-mode');
+            document.getElementById('tableContainer').classList.add('read-mode');
+            // Populate table with searched details
+            const tbody = document.getElementById('resultBody');
+            let row = `
+                <tr>
+                    <td class="action-icons">
+                        <span title="Female">♀️</span>
+                        <span title="Email">✉️</span>
+                        <span title="Call">📞</span>
+                    </td>
+                    <td>${leadId}</td>
+                    <td>${name}</td>
+                    <td>${formattedDate}</td>
+                    <td><span class="status-badge ${statusClass}">${displayStatus}</span></td>
+                    <td>${mobile}</td>
+                    <td>${assign}</td>
+                    <td>${account}</td>
+                    <td>${product}</td>
+                    <td>${fUpdate}</td>
+                </tr>
+            `;
+            tbody.innerHTML = row;
+            // Pre-fill global search with mobile if available
+            if (mobile !== 'N/A') {
+                document.getElementById('globalSearch').value = mobile;
+            }
+        }
+        function showNewLeadForm() {
+            // For simplicity, alert or extend; here we'll just log
+            alert('New lead form would open here. For now, use the search form above to add details.');
+        }
+        // Theme changer functionality
+        const themeSelect = document.getElementById('themeSelect');
+        const themeColors = {
+            blue: { primary: '#3498db', sidebar: '#2c3e50' },
+            navy: { primary: '#2c3e50', sidebar: '#1a252f' },
+            sky: { primary: '#87CEEB', sidebar: '#5dade2' },
+            red: { primary: '#e74c3c', sidebar: '#c0392b' }
+        };
+        themeSelect.value = 'blue'; // Set initial theme
+        themeSelect.addEventListener('change', function(e) {
+            const selectedTheme = themeColors[e.target.value];
+            document.documentElement.style.setProperty('--primary', selectedTheme.primary);
+            document.documentElement.style.setProperty('--sidebar', selectedTheme.sidebar);
+        });
+    </script>
+</body>
+</html>
